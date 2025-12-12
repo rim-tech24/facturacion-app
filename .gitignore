@@ -1,0 +1,7 @@
+node_modules/
+facturacion.db
+facturacion.db-journal
+*.log
+.DS_Store
+.env
+

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RimTech - Sistema de Facturación</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>RimTech Facturación Inteligente</h1>
+            <nav class="tabs">
+                <button class="tab-btn active" data-tab="clientes">Clientes</button>
+                <button class="tab-btn" data-tab="productos">Productos</button>
+                <button class="tab-btn" data-tab="facturas">Facturas</button>
+                <button class="tab-btn" data-tab="nueva-factura">Nueva Factura</button>
+                <button class="tab-btn" data-tab="dashboard">Dashboard</button>
+                <button class="tab-btn" data-tab="configuracion">Configuración</button>
+            </nav>
+        </header>
+
+        <main>
+            <div id="global-message" class="global-message hidden"></div>
+            <!-- Sección Clientes -->
+            <section id="clientes" class="tab-content active">
+                <h2>Gestión de Clientes</h2>
+                <div id="clientes-message" class="inline-message" style="display: none;"></div>
+                <div class="clientes-grid">
+                    <div class="clientes-card">
+                        <h3>Agregar Cliente</h3>
+                        <form id="form-cliente">
+                            <input type="text" id="cliente-nombre" placeholder="Nombre completo" required>
+                            <input type="email" id="cliente-email" placeholder="Email">
+                            <input type="tel" id="cliente-telefono" placeholder="Teléfono">
+                            <input type="text" id="cliente-direccion" placeholder="Dirección">
+                            <input type="text" id="cliente-nif" placeholder="NIF/CIF">
+                            <button type="submit">Agregar Cliente</button>
+                        </form>
+                    </div>
+                    <div class="clientes-card">
+                        <div class="clientes-table-header">
+                            <h3>Lista de Clientes</h3>
+                            <input type="text" id="cliente-search" placeholder="Buscar por nombre, email o NIF...">
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="rimtech-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Email</th>
+                                        <th>Teléfono</th>
+                                        <th>NIF/CIF</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="clientes-table-body"></tbody>
+                            </table>
+                            <div id="clientes-empty" class="empty-state" style="display: none;">No hay clientes registrados</div>
+                        </div>
+                        <div id="clientes-pagination" class="pagination-controls" style="display: none;">
+                            <button id="clientes-prev" class="btn-secondary">Anterior</button>
+                            <span id="clientes-page-label">Página 1 de 1</span>
+                            <button id="clientes-next" class="btn-secondary">Siguiente</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Productos -->
+            <section id="productos" class="tab-content">
+                <h2>Gestión de Productos</h2>
+                <div class="form-container">
+                    <h3>Agregar Producto</h3>
+                    <form id="form-producto">
+                        <input type="text" id="producto-nombre" placeholder="Nombre del producto" required>
+                        <textarea id="producto-descripcion" placeholder="Descripción"></textarea>
+                        <input type="number" id="producto-precio" placeholder="Precio" step="0.01" required>
+                        <input type="number" id="producto-iva" placeholder="IVA (%)" value="21" step="0.01">
+                        <button type="submit">Agregar Producto</button>
+                    </form>
+                </div>
+                <div class="list-container">
+                    <h3>Lista de Productos</h3>
+                    <div id="lista-productos" class="lista"></div>
+                </div>
+            </section>
+
+            <!-- Sección Facturas -->
+            <section id="facturas" class="tab-content">
+                <h2>Facturas</h2>
+                <div id="facturas-message" class="inline-message" style="display: none;"></div>
+                <div id="lista-facturas" class="lista"></div>
+            </section>
+
+            <!-- Sección Nueva Factura -->
+            <section id="nueva-factura" class="tab-content">
+                <h2>Nueva Factura</h2>
+                <div id="factura-error-message" class="error-message" style="display: none;"></div>
+                <form id="form-factura">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="factura-cliente">Cliente *</label>
+                            <select id="factura-cliente" required>
+                                <option value="">Seleccionar cliente...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="factura-fecha">Fecha *</label>
+                            <input type="date" id="factura-fecha" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="factura-vencimiento">Fecha Vencimiento</label>
+                            <input type="date" id="factura-vencimiento">
+                        </div>
+                        <div class="form-group">
+                            <label for="factura-moneda">Moneda *</label>
+                            <select id="factura-moneda" required>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="USD">USD ($)</option>
+                                <option value="MAD">MAD (MAD)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="factura-metodo-pago">Método de Pago *</label>
+                            <select id="factura-metodo-pago" required>
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Tarjeta">Tarjeta</option>
+                                <option value="Transferencia">Transferencia</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="items-section">
+                        <h3>Items de la Factura</h3>
+                        <div id="factura-items"></div>
+                        <button type="button" id="btn-agregar-item" class="btn-secondary">+ Agregar Item</button>
+                    </div>
+
+                    <div class="totales-section">
+                        <div class="total-row">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">€0.00</span>
+                        </div>
+                        <div class="total-row">
+                            <span>IVA:</span>
+                            <span id="total-iva">€0.00</span>
+                        </div>
+                        <div class="total-row total-final">
+                            <span>TOTAL:</span>
+                            <span id="total-final">€0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="factura-notas">Notas</label>
+                        <textarea id="factura-notas" rows="3"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Crear Factura</button>
+                </form>
+            </section>
+
+            <!-- Sección Dashboard -->
+            <section id="dashboard" class="tab-content">
+                <h2>Dashboard - RimTech</h2>
+                <div class="stats-container">
+                    <div class="stat-section">
+                        <h3>Top 5 Clientes</h3>
+                        <div id="top-clientes" class="stats-list"></div>
+                    </div>
+                    <div class="stat-section">
+                        <h3>Facturación Mensual (Últimos 6 meses)</h3>
+                        <div id="facturacion-mensual" class="stats-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Configuración -->
+            <section id="configuracion" class="tab-content">
+                <h2>Configuración RimTech</h2>
+                <div class="form-container">
+                    <h3>Datos de empresa</h3>
+                    <form id="form-configuracion">
+                        <input type="text" id="config-nombre" placeholder="Nombre de empresa">
+                        <input type="text" id="config-nif" placeholder="NIF/CIF">
+                        <textarea id="config-direccion" placeholder="Dirección" rows="2"></textarea>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="config-moneda">Moneda por defecto</label>
+                                <input type="text" id="config-moneda" placeholder="EUR">
+                            </div>
+                            <div class="form-group">
+                                <label for="config-iva">IVA por defecto (%)</label>
+                                <input type="number" id="config-iva" step="0.01" placeholder="21">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Guardar configuración</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
